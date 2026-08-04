@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulador de Crédito Vehicular</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Web App Manifest Meta Tags -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen pb-12">
+
+    <!-- Header / Navbar App -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <div class="p-2 bg-blue-600 rounded-xl">
+                <i data-lucide="car" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base leading-tight">Financiamiento Para Vehículos</h1>
+                <p class="text-xs text-slate-400">Simulador Financiero</p>
+            </div>
+        </div>
+        <button onclick="window.print()" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">
+            <i data-lucide="printer" class="w-5 h-5"></i>
+        </button>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-lg mx-auto p-4 space-y-4">
+
+        <!-- RESUMEN PRINCIPAL (KPI Cards) -->
+        <div class="bg-gradient-to-br from-blue-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl space-y-4">
+            <span class="text-xs uppercase tracking-wider text-blue-300 font-semibold">Estimación Mensual</span>
+            <div class="flex items-baseline justify-between">
+                <div>
+                    <div class="text-3xl font-extrabold text-emerald-400" id="resCuotaTotal">$0.00</div>
+                    <div class="text-xs text-slate-300 mt-1">Cuota Final Mensual (Crédito + Seguro)</div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-700/60 text-xs">
+                <div>
+                    <span class="text-slate-400 block">Pago Inicial Contado:</span>
+                    <span class="font-bold text-white text-sm" id="resInicialContado">$0.00</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">Monto a Financiar:</span>
+                    <span class="font-bold text-white text-sm" id="resMontoFinanciar">$0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑAS NAVEGACIÓN -->
+        <div class="flex bg-slate-200 p-1 rounded-2xl text-xs font-semibold">
+            <button id="tabBtn1" onclick="switchTab('datos')" class="flex-1 py-2 rounded-xl bg-white text-blue-900 shadow text-center">Configurar Crédito</button>
+            <button id="tabBtn2" onclick="switchTab('grafico')" class="flex-1 py-2 rounded-xl text-slate-600 text-center">Gráfico</button>
+            <button id="tabBtn3" onclick="switchTab('tabla')" class="flex-1 py-2 rounded-xl text-slate-600 text-center">Tabla Pagos</button>
+        </div>
+
+        <!-- SECCIÓN 1: FORMULARIO DE ENTRADA -->
+        <div id="tabDatos" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4 text-blue-600"></i> Parámetros del Vehículo
+                </h2>
+
+                <!-- Valor Vehículo -->
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 flex justify-between">
+                        <span>Valor Total del Vehículo:</span>
+                        <span id="lblValor" class="text-blue-600 font-bold">$25,000</span>
+                    </label>
+                    <input type="number" id="inpValor" value="25000" step="500" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <!-- Porcentaje Inicial -->
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 flex justify-between">
+                        <span>Cuota Inicial (%):</span>
+                        <span id="lblPctInicial" class="text-blue-600 font-bold">30%</span>
+                    </label>
+                    <input type="range" id="inpPctInicial" min="0" max="80" value="30" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600 mt-2">
+                </div>
+
+                <!-- Plazo (Cuotas) -->
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 flex justify-between">
+                        <span>Plazo de Financiamiento:</span>
+                        <span id="lblCuotas" class="text-blue-600 font-bold">36 Meses</span>
+                    </label>
+                    <input type="range" id="inpCuotas" min="6" max="72" step="6" value="36" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600 mt-2">
+                </div>
+
+                <!-- Tasa de Interés -->
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 flex justify-between">
+                        <span>Tasa de Interés Anual (% TNA):</span>
+                        <span id="lblTasa" class="text-blue-600 font-bold">16.5%</span>
+                    </label>
+                    <input type="number" id="inpTasa" value="16.5" step="0.1" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+
+            <!-- Gastos Adicionales y Seguro -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i> Comisiones, Seguro y Extras
+                </h2>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Comisión Apertura (%)</label>
+                        <input type="number" id="inpComision" value="2.0" step="0.1" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Seguro Anual ($)</label>
+                        <input type="number" id="inpSeguro" value="1200" step="50" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Gastos Papeleo ($)</label>
+                        <input type="number" id="inpPapeleo" value="350" step="10" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Otros Extras ($)</label>
+                        <input type="number" id="inpExtras" value="150" step="10" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: GRÁFICO DE DISTRIBUCIÓN -->
+        <div id="tabGrafico" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <h2 class="font-bold text-sm text-slate-700 text-center">Distribución Total del Pago</h2>
+            <div class="w-full max-w-[260px] mx-auto py-2">
+                <canvas id="chartFinanzas"></canvas>
+            </div>
+            <div class="text-xs text-slate-500 text-center pt-2 border-t">
+                Costo Total Proyectado: <span id="resCostoTotal" class="font-bold text-slate-800">$0.00</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: TABLA DE AMORTIZACIÓN -->
+        <div id="tabTabla" class="hidden bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-3">
+            <h2 class="font-bold text-sm text-slate-700">Tabla de Amortización</h2>
+            <div class="overflow-x-auto custom-scrollbar max-h-96">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-900 text-white sticky top-0">
+                        <tr>
+                            <th class="p-2">Nº</th>
+                            <th class="p-2">Capital</th>
+                            <th class="p-2">Interés</th>
+                            <th class="p-2">Cuota</th>
+                            <th class="p-2">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyTabla" class="divide-y divide-slate-100">
+                        <!-- Filas dinámicas -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+<footer class="text-center text-xs text-slate-400 mt-6">
+        &copy; 2026 - Realizado por Ing Víctor Garsva. Todos los derechos reservados.
+</footer>
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // Inicializar Iconos
+        lucide.createIcons();
+
+        // Elementos DOM
+        const inpValor = document.getElementById('inpValor');
+        const inpPctInicial = document.getElementById('inpPctInicial');
+        const inpCuotas = document.getElementById('inpCuotas');
+        const inpTasa = document.getElementById('inpTasa');
+        const inpComision = document.getElementById('inpComision');
+        const inpSeguro = document.getElementById('inpSeguro');
+        const inpPapeleo = document.getElementById('inpPapeleo');
+        const inpExtras = document.getElementById('inpExtras');
+
+        let myChart = null;
+
+        // Formateador de moneda
+        const fmt = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+
+        function calcular() {
+            const valor = parseFloat(inpValor.value) || 0;
+            const pctInicial = (parseFloat(inpPctInicial.value) || 0) / 100;
+            const cuotas = parseInt(inpCuotas.value) || 1;
+            const tasaAnual = (parseFloat(inpTasa.value) || 0) / 100;
+            const tasaMensual = tasaAnual / 12;
+            const pctComision = (parseFloat(inpComision.value) || 0) / 100;
+            const seguroAnual = parseFloat(inpSeguro.value) || 0;
+            const seguroMensual = seguroAnual / 12;
+            const papeleo = parseFloat(inpPapeleo.value) || 0;
+            const extras = parseFloat(inpExtras.value) || 0;
+
+            // Etiquetas dinámicas
+            document.getElementById('lblValor').innerText = fmt(valor);
+            document.getElementById('lblPctInicial').innerText = `${inpPctInicial.value}%`;
+            document.getElementById('lblCuotas').innerText = `${cuotas} Meses`;
+            document.getElementById('lblTasa').innerText = `${inpTasa.value}%`;
+
+            // Cálculos
+            const montoInicial = valor * pctInicial;
+            const montoFinanciar = valor - montoInicial;
+            const montoComision = montoFinanciar * pctComision;
+            const inicialTotalContado = montoInicial + montoComision + papeleo + extras;
+
+            // Cuota del Préstamo (Fórmula Amortización Francesa / PMT)
+            let cuotaCredito = 0;
+            if (tasaMensual > 0) {
+                cuotaCredito = (montoFinanciar * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -cuotas));
+            } else {
+                cuotaCredito = montoFinanciar / cuotas;
+            }
+
+            const cuotaTotalMensual = cuotaCredito + seguroMensual;
+
+            // Render KPI
+            document.getElementById('resCuotaTotal').innerText = fmt(cuotaTotalMensual);
+            document.getElementById('resInicialContado').innerText = fmt(inicialTotalContado);
+            document.getElementById('resMontoFinanciar').innerText = fmt(montoFinanciar);
+
+            // Generar Tabla de Amortización
+            let saldo = montoFinanciar;
+            let totalIntereses = 0;
+            const bodyTabla = document.getElementById('bodyTabla');
+            bodyTabla.innerHTML = '';
+
+            for (let i = 1; i <= cuotas; i++) {
+                const interes = saldo * tasaMensual;
+                const capital = cuotaCredito - interes;
+                saldo -= capital;
+                if (saldo < 0) saldo = 0;
+                totalIntereses += interes;
+
+                const tr = document.createElement('tr');
+                tr.className = i % 2 === 0 ? 'bg-slate-50' : 'bg-white';
+                tr.innerHTML = `
+                    <td class="p-2 font-bold text-slate-500">${i}</td>
+                    <td class="p-2">${fmt(capital)}</td>
+                    <td class="p-2 text-rose-600">${fmt(interes)}</td>
+                    <td class="p-2 font-bold text-blue-600">${fmt(cuotaCredito + seguroMensual)}</td>
+                    <td class="p-2 text-slate-400">${fmt(saldo)}</td>
+                `;
+                bodyTabla.appendChild(tr);
+            }
+
+            const costoTotalGlobal = inicialTotalContado + (cuotaTotalMensual * cuotas);
+            document.getElementById('resCostoTotal').innerText = fmt(costoTotalGlobal);
+
+            actualizarGrafico(montoFinanciar, totalIntereses, (seguroMensual * cuotas) + montoComision + papeleo + extras);
+        }
+
+        function actualizarGrafico(capital, intereses, otrosGastos) {
+            const ctx = document.getElementById('chartFinanzas').getContext('2d');
+            if (myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Capital Principal', 'Intereses Banco', 'Seguros y Gastos'],
+                    datasets: [{
+                        data: [capital, intereses, otrosGastos],
+                        backgroundColor: ['#2563eb', '#e11d48', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('tabDatos').classList.add('hidden');
+            document.getElementById('tabGrafico').classList.add('hidden');
+            document.getElementById('tabTabla').classList.add('hidden');
+
+            document.getElementById('tabBtn1').className = "flex-1 py-2 rounded-xl text-slate-600 text-center";
+            document.getElementById('tabBtn2').className = "flex-1 py-2 rounded-xl text-slate-600 text-center";
+            document.getElementById('tabBtn3').className = "flex-1 py-2 rounded-xl text-slate-600 text-center";
+
+            if (tabName === 'datos') {
+                document.getElementById('tabDatos').classList.remove('hidden');
+                document.getElementById('tabBtn1').className = "flex-1 py-2 rounded-xl bg-white text-blue-900 shadow text-center font-bold";
+            } else if (tabName === 'grafico') {
+                document.getElementById('tabGrafico').classList.remove('hidden');
+                document.getElementById('tabBtn2').className = "flex-1 py-2 rounded-xl bg-white text-blue-900 shadow text-center font-bold";
+            } else if (tabName === 'tabla') {
+                document.getElementById('tabTabla').classList.remove('hidden');
+                document.getElementById('tabBtn3').className = "flex-1 py-2 rounded-xl bg-white text-blue-900 shadow text-center font-bold";
+            }
+        }
+
+        // Listeners de eventos
+        [inpValor, inpPctInicial, inpCuotas, inpTasa, inpComision, inpSeguro, inpPapeleo, inpExtras].forEach(el => {
+            el.addEventListener('input', calcular);
+        });
+
+        // Cálculo inicial al cargar
+        calcular();
+    </script>
+</body>
+</html>
